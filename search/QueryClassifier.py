@@ -1,7 +1,7 @@
 from search.search_types import SearchType
 
 
-class SearchRouter:
+class queryClassifier:
 
     SUPPORTED_SECTIONS = {
         "bgp",

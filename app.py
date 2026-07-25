@@ -1,82 +1,42 @@
-"""
-from models.bgp_process import BGPProcess
-from models.bgp_neighbor import BGPNeighbor
-from parsers.cisco_bgp_parser import ciscoBGPparser
+from config.cisco_config_parser import CiscoConfigParser
+from search.section_search_engine import SectionSearchEngine
+from search.keyword_search_engine import KeywordSearchEngine
+from search.QueryClassifier import queryClassifier
+from search.search_coordinator import SearchCoordinator
 
-
-
-
-process = BGPProcess()
-
-neighbor = BGPNeighbor()
-
-process.add_neighbor(neighbor)
-
-
-from models.bgp_neighbor import BGPNeighbor
-from parsers.cisco_bgp_parser import ciscoBGPParser
-from models.bgp_process import BGPProcess
-
-config = 
+config =""" 
+!
 router bgp 65001
-neighbor 10.1.1.1 remote-as 65002
-neighbor 10.1.1.1 description AWS Primary
-
-
-
-parser = ciscoBGPParser()
-
-process = parser.parse(config)
-
-
-print("========== Configuration ==========")
-
-for line in process.config_lines:
-    print(line)
-
-
-print("\n========== Context Configuration ==========")
-
-for neighbor in process.neighbors:
-
-    for line in neighbor.config_lines:
-       print(line)
-"""
-
-from parsers.cisco_bgp_parser import ciscoBGPParser
-from search.search_router import SearchRouter
-
-
-config = """
-router bgp 65001
+ bgp router-id 1.1.1.1
  neighbor 10.1.1.1 remote-as 65002
  neighbor 10.1.1.1 description AWS Primary
+!
+interface Ethernet1/1
+ description AWS Transit
+!
 """
 
+config_parser = CiscoConfigParser()
 
-query = input("Search: ")
+sections = config_parser.parse(config)
 
+for section in sections:
 
-router = SearchRouter()
+    print("HEADER:", section.header)
 
-search_type = router.classify(query)
+    for line in section.lines:
+        print("LINE:", line)
 
-print("\nSearch Type:", search_type.value)
+search_engine = SectionSearchEngine()
 
+search = SearchCoordinator()
 
-parser = ciscoBGPParser()
+result = search.search(
+    "router",
+    sections
+)
 
-process = parser.parse(config)
+print("========== Keyword Search Result ==========")
 
-
-print("\n========== Configuration ==========")
-
-for line in process.config_lines:
+for line in result.configuration:
     print(line)
-
-
-print("\n========== Context Configuration ==========")
-
-for neighbor in process.neighbors:
-    for line in neighbor.config_lines:
-        print(line)
