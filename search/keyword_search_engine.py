@@ -42,28 +42,21 @@ class KeywordSearchEngine:
 
         for section in sections:
 
-            matched_lines = []
+            header_match = keyword in section.header.lower()
 
-            # Check header
-            if keyword in section.header.lower():
-                matched_lines.append(section.header)
+            matching_lines = []
 
-            # Check child lines
             for line in section.lines:
 
                 if keyword in line.lower():
+                    matching_lines.append(line)
 
-                    matched_lines.append(line)
 
-            # If anything matched, include parent context
-            if matched_lines:
+            if header_match or matching_lines:
 
-                if section.header not in result.configuration:
-                    result.configuration.append(section.header)
+                result.configuration.append(section.header)
 
-                for line in matched_lines:
-
-                    if line != section.header:
-                        result.configuration.append(line)
+                for line in matching_lines:
+                    result.configuration.append(line)
 
         return result

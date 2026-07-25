@@ -1,0 +1,35 @@
+!
+hostname CORE-RTR-01
+!
+aaa new-model
+aaa authentication login default local
+!
+ntp server 10.10.10.10
+!
+logging host 192.168.1.50
+!
+snmp-server community NETSAGE RO
+!
+interface Ethernet1/1
+ description AWS TRANSIT PRIMARY
+ ip address 10.1.1.2 255.255.255.252
+!
+interface Ethernet1/2
+ description MPLS WAN
+ ip address 172.16.1.2 255.255.255.252
+!
+ip prefix-list AWS-PREFIX seq 5 permit 10.20.0.0/16
+!
+route-map AWS-IN permit 10
+ match ip address prefix-list AWS-PREFIX
+!
+router ospf 100
+ router-id 1.1.1.1
+ network 10.0.0.0 0.255.255.255 area 0
+!
+router bgp 65001
+ bgp router-id 1.1.1.1
+ neighbor 10.1.1.1 remote-as 65002
+ neighbor 10.1.1.1 description AWS PRIMARY
+ neighbor 172.16.1.1 remote-as 65010
+!

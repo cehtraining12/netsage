@@ -13,6 +13,7 @@ class queryClassifier:
         "snmp",
         "logging",
         "hsrp",
+        "route-map"
         "vrrp",
         "stp",
     }

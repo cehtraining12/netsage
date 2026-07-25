@@ -4,22 +4,18 @@ from search.keyword_search_engine import KeywordSearchEngine
 from search.QueryClassifier import queryClassifier
 from search.search_coordinator import SearchCoordinator
 
-config =""" 
-!
-router bgp 65001
- bgp router-id 1.1.1.1
- neighbor 10.1.1.1 remote-as 65002
- neighbor 10.1.1.1 description AWS Primary
-!
-interface Ethernet1/1
- description AWS Transit
-!
-"""
+with open(
+    "test_configs/router_config.txt",
+    "r"
+) as file:
+
+    config = file.read()
 
 config_parser = CiscoConfigParser()
 
 sections = config_parser.parse(config)
 
+"""
 for section in sections:
 
     print("HEADER:", section.header)
@@ -27,12 +23,18 @@ for section in sections:
     for line in section.lines:
         print("LINE:", line)
 
-search_engine = SectionSearchEngine()
+#####This block is for debugging#####        
+
+#search_engine = SectionSearchEngine()
+
+"""
 
 search = SearchCoordinator()
 
+query = input("Enter search query: ")
+
 result = search.search(
-    "router",
+    query,
     sections
 )
 
