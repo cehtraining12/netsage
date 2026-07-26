@@ -61,7 +61,17 @@ print("========== Relationships ==========")
 
 for relationship in relationships:
 
-    print(relationship)
+    print(
+    f"{relationship.source} --{relationship.relation}--> {relationship.target}"
+    )
+
+
+    if relationship.metadata:
+
+        print(
+        "METADATA:",
+        relationship.metadata
+        )
 
 """
 for section in sections:

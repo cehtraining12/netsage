@@ -57,7 +57,12 @@ class RelationshipRules:
                                 Relationship(
                                     bgp.name,
                                     "CONNECTED_TO",
-                                    interface.name
+                                    interface.name,
+                                    {
+                                        "neighbor": neighbor,
+                                        "interface_ip": address["ip"],
+                                        "mask": address["mask"]
+                                    }
                                 )
                             )
 
