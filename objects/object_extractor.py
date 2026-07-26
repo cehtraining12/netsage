@@ -89,8 +89,18 @@ class ObjectExtractor:
             if "ip address" in line:
 
                 interface.add_attribute(
-                "ip_address",
-                line.strip()
+                    "ip_address",
+                    line.strip()
+                )
+
+                parts = line.strip().split()
+
+                interface.add_attribute(
+                    "ip_details",
+                    {
+                        "ip": parts[2],
+                        "mask": parts[3]
+                    }
                 )
 
 

@@ -3,20 +3,26 @@ from search.section_search_engine import SectionSearchEngine
 from search.keyword_search_engine import KeywordSearchEngine
 from search.QueryClassifier import queryClassifier
 from search.search_coordinator import SearchCoordinator
+from context.context_engine import ContextEngine
+from objects.object_extractor import ObjectExtractor
+
 
 with open(
-    "test_configs/Test_Config.txt",
+    "test_configs/router_config.txt",
     "r"
 ) as file:
 
     config = file.read()
 
+
+# Step 1: Parse configuration
+
 config_parser = CiscoConfigParser()
 
 sections = config_parser.parse(config)
 
-from objects.object_extractor import ObjectExtractor
 
+# Step 2: Extract network objects
 
 extractor = ObjectExtractor()
 
@@ -25,24 +31,37 @@ objects = extractor.extract(sections)
 
 print("========== Extracted Objects ==========")
 
-
 for obj in objects:
 
     print("TYPE:", obj.object_type)
-
     print("NAME:", obj.name)
-
     print("ATTRIBUTES:")
 
     for key, value in obj.attributes.items():
 
         print(
-            key,
-            "=",
-            value
+            f"{key} = {value}"
         )
 
     print("----------------")
+
+
+# Step 3: Build relationships
+
+context_engine = ContextEngine()
+
+relationships = context_engine.build_context(
+    objects
+)
+
+
+print()
+print("========== Relationships ==========")
+
+
+for relationship in relationships:
+
+    print(relationship)
 
 """
 for section in sections:
