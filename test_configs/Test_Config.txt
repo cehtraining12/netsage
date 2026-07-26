@@ -1,0 +1,364 @@
+================================================================================================================================
+To enable SSH on any device use these commands as well...
+================================================================================================================================
+
+ip domain name pythonlab.com
+crypto key generate rsa modulus 1024
+ip ssh version 2
+
+
+================================================================================================================================
+
+================================================================================================================================
+
+!
+hostname MGMT-RTR
+!
+!
+interface Gi0/0
+ ip address 192.168.0.20 255.255.255.0
+ no shut
+!
+interface Gi0/1
+ ip address 192.168.25.1 255.255.255.0
+ no shut
+ 
+username python priv 15 password python
+enable password python
+no ip domain-lookup
+
+ip route 1.1.1.1 255.255.255.255 192.168.25.21
+ip route 2.2.2.2 255.255.255.255 192.168.25.21
+ip route 3.3.3.3 255.255.255.255 192.168.25.21
+ip route 4.4.4.4 255.255.255.255 192.168.25.21
+ip route 192.168.26.0 255.255.255.0 192.168.25.21
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+!
+end
+
+
+
+================================================================================================================================
+
+================================================================================================================================
+
+
+
+hostname RTR1
+!
+username python priv 15 password python
+enable password python
+no ip domain-lookup
+!
+interface Loopback0
+ ip address 1.1.1.1 255.255.255.255
+!
+interface e0/0
+ ip address 192.168.25.21 255.255.255.0
+ no shut
+!
+interface e1/0
+ ip address 192.168.26.1 255.255.255.0
+ no shut
+!
+router bgp 65000
+ bgp log-neighbor-changes
+ neighbor 192.168.26.2 remote-as 65000
+!
+ip route 10.0.23.0 255.255.255.0 192.168.26.2
+ip route 10.0.24.0 255.255.255.0 192.168.26.2
+ip route 192.168.0.0 255.255.0.0 192.168.25.1
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+!
+hostname RTR2
+username python priv 15 password python
+enable password python
+no ip domain-lookup
+!
+no ip domain-lookup
+interface Loopback0
+ ip address 2.2.2.2 255.255.255.255
+!
+interface e0/0
+ ip address 192.168.26.2 255.255.255.0
+ no shut
+!
+interface e0/1
+ ip address 10.0.23.2 255.255.255.0
+ no shut
+!
+interface e0/2
+ ip address 10.0.24.2 255.255.255.0
+ no shut
+!
+router bgp 65000
+ bgp log-neighbor-changes
+ network 2.2.2.2 mask 255.255.255.255
+ neighbor 10.0.23.3 remote-as 100
+ neighbor 10.0.24.4 remote-as 100
+ neighbor 192.168.26.1 remote-as 65000
+!
+ip route 192.168.0.0 255.255.0.0 192.168.26.1
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+hostname RTR3
+username python priv 15 password python
+enable password python
+no ip domain-lookup
+!
+
+interface Loopback0
+ ip address 3.3.3.3 255.255.255.255
+!
+interface e0/0
+ ip address 10.0.23.3 255.255.255.0
+ no shutdown
+!
+interface e0/1
+ ip address 10.0.34.3 255.255.255.0
+ no shutdown
+!
+router bgp 100
+ bgp log-neighbor-changes
+ network 3.3.3.3 mask 255.255.255.255
+ neighbor 10.0.23.2 remote-as 65000
+ neighbor 10.0.34.4 remote-as 100
+!
+
+ip route 192.168.0.0 255.255.0.0 10.0.23.2
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+
+hostname RTR4
+username python priv 15 password python
+enable password python
+no ip domain-lookup
+!
+interface Loopback0
+ ip address 4.4.4.4 255.255.255.255
+!
+interface e1/0
+ ip address 10.0.24.4 255.255.255.0
+ no shut
+!
+interface e0/0
+ ip address 10.0.34.4 255.255.255.0
+ no shut
+!
+router bgp 100
+ bgp log-neighbor-changes
+ network 4.4.4.4 mask 255.255.255.255
+ neighbor 10.0.24.2 remote-as 65000
+ neighbor 10.0.34.3 remote-as 100
+!
+ip route 192.168.0.0 255.255.0.0 10.0.24.2
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+
+================================================================================================================================
+
+================================================================================================================================
+
+conf t
+hostname SW1
+no ip domain-lookup
+username python priv 15 password python
+enable password python
+!
+ip scp server enable
+! 
+interface Vlan1
+ ip address 192.168.25.11 255.255.255.0
+ no shut
+!
+ip route 0.0.0.0 0.0.0.0 192.168.25.1
+!
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+hostname SW2
+no ip domain-lookup
+username python priv 15 password python
+enable password python
+!
+ip scp server enable
+! 
+!
+interface Vlan1
+ ip address 192.168.25.12 255.255.255.0
+ no shut
+!
+ip route 0.0.0.0 0.0.0.0 192.168.25.1
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+hostname SW3
+no ip domain-lookup
+username python priv 15 password python
+enable password python
+!
+ip scp server enable
+! 
+interface Vlan1
+ ip address 192.168.25.13 255.255.255.0
+ no shut
+!
+!
+ip route 0.0.0.0 0.0.0.0 192.168.25.1
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+hostname SW4
+no ip domain-lookup
+username python priv 15 password python
+enable password python
+!
+ip scp server enable
+! 
+interface Vlan1
+ ip address 192.168.26.14 255.255.255.0
+ no shut
+!
+ip route 0.0.0.0 0.0.0.0 192.168.26.1
+!
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+
+
+================================================================================================================================
+
+================================================================================================================================
+conf t
+hostname SW5
+no ip domain-lookup
+username python priv 15 password python
+enable password python
+!
+ip scp server enable
+! 
+interface Vlan1
+ ip address 192.168.26.15 255.255.255.0
+ no shut
+!
+ip route 0.0.0.0 0.0.0.0 192.168.26.1
+!
+line con 0
+ logging synchronous
+!
+line vty 0 4
+ login local
+ transport input all
+ logging synchronous
+!
+
+
+
+
+
+
+================================================================================================================================
+
+================================================================================================================================

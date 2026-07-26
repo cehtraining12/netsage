@@ -5,7 +5,7 @@ from search.QueryClassifier import queryClassifier
 from search.search_coordinator import SearchCoordinator
 
 with open(
-    "test_configs/router_config.txt",
+    "test_configs/Test_Config.txt",
     "r"
 ) as file:
 

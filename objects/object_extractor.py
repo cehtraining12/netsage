@@ -57,7 +57,7 @@ class ObjectExtractor:
 
         for line in section.lines:
 
-            if "neighbor" in line:
+            if line.strip().startswith("neighbor "):
 
                 parts = line.strip().split()
 
