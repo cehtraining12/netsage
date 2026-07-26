@@ -15,6 +15,35 @@ config_parser = CiscoConfigParser()
 
 sections = config_parser.parse(config)
 
+from objects.object_extractor import ObjectExtractor
+
+
+extractor = ObjectExtractor()
+
+objects = extractor.extract(sections)
+
+
+print("========== Extracted Objects ==========")
+
+
+for obj in objects:
+
+    print("TYPE:", obj.object_type)
+
+    print("NAME:", obj.name)
+
+    print("ATTRIBUTES:")
+
+    for key, value in obj.attributes.items():
+
+        print(
+            key,
+            "=",
+            value
+        )
+
+    print("----------------")
+
 """
 for section in sections:
 
@@ -27,7 +56,7 @@ for section in sections:
 
 #search_engine = SectionSearchEngine()
 
-"""
+
 
 search = SearchCoordinator()
 
@@ -42,3 +71,4 @@ print("========== Keyword Search Result ==========")
 
 for line in result.configuration:
     print(line)
+"""
