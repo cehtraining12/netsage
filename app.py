@@ -8,7 +8,7 @@ from objects.object_extractor import ObjectExtractor
 
 
 with open(
-    "test_configs/router_config.txt",
+    "test_configs/Test_config.txt",
     "r"
 ) as file:
 
@@ -37,6 +37,18 @@ for obj in objects:
     print("NAME:", obj.name)
     print("ATTRIBUTES:")
 
+    if obj.children:
+
+        print("CHILDREN:")
+
+        for child in obj.children:
+
+            print(
+                " ",
+                type(child).__name__,
+                child.ip_address,
+                child.remote_as
+            )
     for key, value in obj.attributes.items():
 
         print(
@@ -52,6 +64,16 @@ context_engine = ContextEngine()
 
 relationships = context_engine.build_context(
     objects
+)
+
+from context.relationship_ranker import RelationshipRanker
+
+
+ranker = RelationshipRanker()
+
+
+relationships = ranker.rank(
+    relationships
 )
 
 

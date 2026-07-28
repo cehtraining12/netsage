@@ -1,0 +1,651 @@
+Good idea. This chat has become large, so moving with a clean handoff will make the next session much more efficient.
+
+Copy the below into the new chat as the first message.
+
+---
+
+# NetSage Project Handoff Document
+
+## Date: 26 July 2026
+
+## Session Summary: Object Model + Context Relationship Engine Milestone
+
+---
+
+# 1. Project Vision
+
+**NetSage** is a vendor-neutral intelligent network troubleshooting and configuration understanding platform.
+
+Long-term goal:
+
+Build a system that can answer questions like:
+
+> "Why is BGP neighbor 10.0.23.3 down?"
+
+by understanding:
+
+* configuration
+* dependencies
+* relationships
+* operational context
+
+The architecture should eventually support an AI agent layer, but AI is **not the starting point**.
+
+Foundation first:
+
+```
+Configuration Intelligence
+        |
+        |
+Object Understanding
+        |
+        |
+Relationship Graph
+        |
+        |
+Search + Context
+        |
+        |
+AI Agent Layer
+```
+
+---
+
+# 2. Current Architecture
+
+Current pipeline:
+
+```
+Configuration File
+        |
+        v
+Parser
+        |
+        v
+Sections
+        |
+        v
+Object Extractor
+        |
+        v
+Network Objects
+        |
+        +----------------+
+        |                |
+        v                v
+ Search Engine      Context Engine
+                        |
+                        v
+                 Relationship Graph
+```
+
+---
+
+# 3. Completed Work
+
+## 3.1 Configuration Parsing
+
+Completed:
+
+* Configuration is split into sections.
+* Sections identify configuration blocks.
+
+Examples:
+
+```
+router bgp 65000
+
+interface e0/0
+
+route-map TEST
+```
+
+---
+
+# 3.2 Network Object Model
+
+File:
+
+```
+models/network_object.py
+```
+
+Current model:
+
+```python
+class NetworkObject:
+
+    def __init__(
+        self,
+        object_type,
+        name
+    ):
+
+        self.object_type = object_type
+        self.name = name
+        self.attributes = {}
+        self.children = []
+
+
+    def add_attribute(
+        self,
+        key,
+        value
+    ):
+
+        if key not in self.attributes:
+            self.attributes[key] = []
+
+        self.attributes[key].append(value)
+
+
+    def add_child(self, child):
+
+        self.children.append(child)
+```
+
+Purpose:
+
+Generic vendor-neutral object container.
+
+Examples:
+
+```
+INTERFACE
+BGP_PROCESS
+ROUTE_MAP
+PREFIX_LIST
+```
+
+---
+
+# 3.3 BGP Neighbor Object
+
+File:
+
+```
+models/bgp_neighbor.py
+```
+
+Current:
+
+```python
+class BGPNeighbor:
+
+    def __init__(
+        self,
+        ip_address=None,
+        remote_as=None,
+        description=None,
+        update_source=None,
+        route_map_in=None,
+        route_map_out=None
+    ):
+
+        self.ip_address = ip_address
+        self.remote_as = remote_as
+        self.description = description
+        self.update_source = update_source
+        self.route_map_in = route_map_in
+        self.route_map_out = route_map_out
+
+        self.config_lines = []
+```
+
+Purpose:
+
+Move away from storing BGP neighbors as strings.
+
+Before:
+
+```
+neighbor = "10.0.23.3"
+```
+
+Now:
+
+```
+BGPNeighbor
+ |
+ +-- ip_address
+ +-- remote_as
+ +-- config_lines
+```
+
+---
+
+# 4. Object Extractor Status
+
+File:
+
+```
+extractors/object_extractor.py
+```
+
+Current supported objects:
+
+## Interface
+
+Extracts:
+
+```
+interface name
+
+ip address
+
+mask
+
+description
+```
+
+Example:
+
+```
+TYPE: INTERFACE
+
+NAME:
+interface e0/1
+
+ATTRIBUTES:
+
+ip_details =
+[
+{
+ip: 10.0.23.2,
+mask:255.255.255.0
+}
+]
+```
+
+---
+
+## BGP Process
+
+Extracts:
+
+```
+router bgp AS
+```
+
+Creates:
+
+```
+BGP_PROCESS
+
+ |
+ +-- BGPNeighbor
+```
+
+Example output:
+
+```
+TYPE: BGP_PROCESS
+
+NAME:
+router bgp 65000
+
+
+CHILDREN:
+
+BGPNeighbor 10.0.23.3 100
+
+BGPNeighbor 10.0.24.4 100
+```
+
+---
+
+# 5. Current Milestone Achieved
+
+## Context Engine Phase
+
+We are NOT combining search and context yet.
+
+Current focus:
+
+Building the dependency model.
+
+Question answered:
+
+> "What is connected to what?"
+
+---
+
+# 6. Relationship Engine
+
+File:
+
+```
+context/relationship_rules.py
+```
+
+Current relationship:
+
+```
+BGP_PROCESS
+
+      |
+      |
+CONNECTED_TO
+
+      |
+      |
+INTERFACE
+```
+
+---
+
+Current successful output:
+
+```
+========== Relationships ==========
+
+
+router bgp 65000
+ --CONNECTED_TO-->
+ interface e0/0
+
+METADATA:
+
+{
+neighbor: 192.168.26.2,
+interface_ip:192.168.26.2,
+mask:255.255.255.0,
+confidence:HIGH
+}
+
+
+
+router bgp 65000
+ --CONNECTED_TO-->
+ interface e0/1
+
+METADATA:
+
+{
+neighbor:10.0.23.3,
+interface_ip:10.0.23.3,
+mask:255.255.255.0,
+confidence:HIGH
+}
+```
+
+---
+
+# 7. Important Fix Completed
+
+Problem:
+
+Previously:
+
+```
+neighbor log-neighbor-changes
+```
+
+was treated as an IP address.
+
+Error:
+
+```
+ValueError:
+'log-neighbor-changes' does not appear to be IPv4
+```
+
+Fixed by moving to structured BGPNeighbor objects.
+
+---
+
+# 8. Current Relationship Quality
+
+Before:
+
+Incorrect:
+
+```
+neighbor 192.168.26.2
+
+matches:
+
+e0/0
+e1/0
+Vlan1
+```
+
+because subnet matching was too broad.
+
+Now:
+
+Priority:
+
+1. Exact IP match
+
+```
+HIGH confidence
+```
+
+2. Same subnet fallback
+
+```
+MEDIUM confidence
+```
+
+Current output is clean.
+
+---
+
+# 9. Current Architecture Decision
+
+DO NOT combine Search + Context yet.
+
+We intentionally separate:
+
+## Search Engine
+
+Answers:
+
+> "Where is this configuration?"
+
+Example:
+
+```
+Find neighbor 10.0.23.3
+```
+
+Returns:
+
+```
+neighbor 10.0.23.3 remote-as 100
+```
+
+---
+
+## Context Engine
+
+Answers:
+
+> "What depends on this?"
+
+Example:
+
+```
+BGP Neighbor
+
+ |
+ Interface
+
+ |
+ IP subnet
+
+ |
+ ACL
+
+ |
+ Route-map
+
+ |
+ Prefix-list
+```
+
+---
+
+# 10. Future Architecture
+
+Final design:
+
+```
+                 User Query
+
+                      |
+                      v
+
+              Query Orchestrator
+
+                      |
+
+        +-------------+-------------+
+
+        |                           |
+
+        v                           v
+
+
+ Search Engine              Context Engine
+
+
+        |                           |
+
+        |                           |
+
+        +-------------+-------------+
+
+                      |
+
+                      v
+
+
+              Answer Generator
+```
+
+---
+
+# 11. Next Immediate Task
+
+Next development step:
+
+Create:
+
+```
+context/context_graph.py
+```
+
+Purpose:
+
+Convert relationship list:
+
+Current:
+
+```
+[
+Relationship(),
+Relationship()
+]
+```
+
+into graph structure:
+
+Example:
+
+```
+BGP_PROCESS
+      |
+      |
+ CONNECTED_TO
+      |
+      |
+ INTERFACE
+      |
+      |
+ IP_ADDRESS
+```
+
+---
+
+# 12. Do NOT Do Yet
+
+Avoid:
+
+❌ AI integration
+❌ LLM calls
+❌ Vector database
+❌ Embeddings
+❌ Search + context merge
+
+Reason:
+
+Foundation is still being built.
+
+---
+
+# 13. Git Status
+
+Recommended checkpoint commit:
+
+```
+git add .
+
+git commit -m "Add BGP neighbor object extraction and interface relationship mapping"
+
+git push
+```
+
+---
+
+# 14. Current Position
+
+Overall progress:
+
+```
+Parser
+        ✅
+
+Section Extraction
+        ✅
+
+Object Model
+        ✅
+
+Interface Extraction
+        ✅
+
+BGP Extraction
+        ✅
+
+BGP Neighbor Objects
+        ✅
+
+Relationship Rules
+        ✅
+
+Context Graph
+        NEXT
+
+Search Engine
+        Later
+
+Query Engine
+        Later
+
+AI Agent
+        Future
+```
+
+---
+
+# Instruction for New Chat
+
+Continue from:
+
+> "Build context_graph.py from current relationship objects. Keep architecture vendor-neutral. Do not merge search and context yet."
+
+---
+
+End of handoff.

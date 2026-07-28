@@ -1,5 +1,5 @@
 from models.network_object import NetworkObject
-
+from models.bgp_neighbor import BGPNeighbor
 
 class ObjectExtractor:
 
@@ -57,21 +57,48 @@ class ObjectExtractor:
 
         for line in section.lines:
 
-            if line.strip().startswith("neighbor "):
+            if "neighbor" in line and "remote-as" in line:
 
                 parts = line.strip().split()
 
-                neighbor = parts[1]
 
-                if (
-                "neighbor" not in bgp.attributes
-                or neighbor not in bgp.attributes["neighbor"]
-                ):
+                neighbor_ip = parts[1]
 
-                    bgp.add_attribute(
+
+                # Keep existing attribute for Sprint 1 compatibility
+                bgp.add_attribute(
                     "neighbor",
+                    neighbor_ip
+                )
+
+
+                neighbor = BGPNeighbor(
+                    ip_address=neighbor_ip
+                )
+
+
+                # remote-as extraction
+                if "remote-as" in line:
+
+                    remote_as_index = parts.index(
+                        "remote-as"
+                    )
+
+                    neighbor.remote_as = parts[
+                        remote_as_index + 1
+                    ]
+
+
+                # Store original CLI
+                neighbor.config_lines.append(
+                    line.strip()
+                )
+
+
+                bgp.add_child(
                     neighbor
                 )
+
 
         return bgp
 

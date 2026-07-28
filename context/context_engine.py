@@ -21,7 +21,9 @@ class ContextEngine:
             self.rules.find_bgp_interface_relationships(
                 objects
             )
+        )            
+        relationships.extend( 
+            self.rules.find_route_map_prefix_relationships(objects)
         )
-
-
+    
         return relationships
