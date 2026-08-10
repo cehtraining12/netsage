@@ -13,6 +13,9 @@ class NetworkObject:
 
         self.children = []
 
+        # Preserve original CLI configuration
+        self.config_lines = []
+
 
     def add_attribute(
         self,

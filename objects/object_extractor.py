@@ -54,6 +54,10 @@ class ObjectExtractor:
             section.header
         )
 
+        bgp.config_lines = [
+            section.header,
+            *section.lines
+        ]
 
         for line in section.lines:
 
@@ -110,6 +114,10 @@ class ObjectExtractor:
         section.header
         )
 
+        interface.config_lines = [
+            section.header,
+            *section.lines
+        ]
 
         for line in section.lines:
 
@@ -147,7 +155,10 @@ class ObjectExtractor:
         "ROUTE_MAP",
         section.header
     )
-
+        route_map.config_lines = [
+            section.header,
+            *section.lines
+        ]
 
         for line in section.lines:
 
@@ -165,6 +176,9 @@ class ObjectExtractor:
         "PREFIX_LIST",
         section.header
         )
-
+        prefix.config_lines = [
+        section.header,
+        *section.lines
+        ]
 
         return prefix

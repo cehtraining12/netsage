@@ -1,7 +1,6 @@
 from output.search_result import SearchResult
 from search.section_patterns import SECTION_PATTERNS
 
-
 class SectionSearchEngine:
 
     def search(self, section, sections):
@@ -25,6 +24,5 @@ class SectionSearchEngine:
                     config_section.lines
                 )
 
-                break
-
         return result
+
